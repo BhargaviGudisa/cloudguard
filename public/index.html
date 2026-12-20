@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>CloudGuard · Bhargavi Gudisa</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 1140px;
+      padding: 0 5% 60px;
+      background: #f4f6f8;
+      color: #142336;
+      font: 15px/1.5 system-ui;
+      --accent: #006c61;
+    }
+    nav,
+    header,
+    summary,
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    nav {
+      padding: 20px 0;
+      border-bottom: 1px solid #ccd4da;
+    }
+    a {
+      color: var(--accent);
+      font-weight: 650;
+    }
+    header {
+      margin: 30px 0 18px;
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 54px);
+      letter-spacing: -0.055em;
+      margin: 0;
+    }
+    p {
+      max-width: 70ch;
+      margin: 6px 0 14px;
+    }
+    small,
+    legend {
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+    button,
+    summary {
+      cursor: pointer;
+      font: inherit;
+      font-weight: 600;
+      color: var(--accent);
+      padding: 10px 14px;
+      border: 1px solid #ced6dc;
+      border-radius: 7px;
+      background: white;
+    }
+    button:hover,
+    summary:hover {
+      background: #edf1f5;
+    }
+    #run,
+    #export {
+      background: var(--accent);
+      color: white;
+    }
+    #stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--accent);
+      color: white;
+      border-radius: 12px;
+      margin: 18px 0;
+      padding: 22px 4%;
+      gap: 10px;
+    }
+    strong {
+      display: block;
+      font-size: clamp(16px, 3vw, 32px);
+      letter-spacing: -0.04em;
+      overflow-wrap: anywhere;
+    }
+    section,
+    details[open] {
+      background: white;
+      padding: 20px;
+      border: 1px solid #dce1e6;
+      border-radius: 12px;
+      margin: 15px 0;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+    }
+    #chart div {
+      display: grid;
+      grid-template-columns: 24% 1fr 22%;
+      gap: 10px;
+      align-items: center;
+      margin: 9px 0;
+      overflow-wrap: anywhere;
+    }
+    i {
+      background: var(--accent);
+      height: 12px;
+      border-radius: 2px;
+    }
+    b {
+      text-align: right;
+      font: 14px monospace;
+    }
+    .scroll {
+      overflow: auto;
+    }
+    table {
+      width: 100%;
+      text-align: left;
+      border-collapse: collapse;
+    }
+    td,
+    th {
+      padding: 10px;
+      border-bottom: 1px solid #e2e7ed;
+      white-space: nowrap;
+    }
+    th {
+      color: #495a70;
+      font-size: 13px;
+    }
+    fieldset {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      border: 0;
+      gap: 8px;
+      padding: 12px 0;
+      margin: 10px 0;
+      min-width: 0;
+    }
+    label {
+      flex: 1;
+      min-width: 120px;
+    }
+    input {
+      display: block;
+      width: 100%;
+      font: inherit;
+      padding: 8px;
+      border: 1px solid #8793a4;
+      border-radius: 5px;
+    }
+    footer {
+      color: #506072;
+    }
+    #error {
+      color: #a32b14;
+    }
+    button {
+      margin: 2px;
+    }
+    #history {
+      overflow-wrap: anywhere;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 13px;
+      }
+      section {
+        padding: 12px;
+      }
+      #stats {
+        padding: 15px 8px;
+      }
+      #chart div {
+        grid-template-columns: 30% 1fr 28%;
+      }
+    }
+  </style>
+  <nav>
+    <a href="https://bhargavigudisa.github.io/#projects">← Bhargavi Gudisa</a
+    ><a href="https://github.com/BhargaviGudisa/cloudguard">View source ↗</a>
+  </nav>
+  <header>
+    <div>
+      <small>INTERACTIVE DEMO / LOCAL DATA</small>
+      <h1>CloudGuard</h1>
+      <p>
+        Estimate monthly compute spend and identify idle instances from usage
+        samples.
+      </p>
+    </div>
+    <button id="reset">Reset sample</button>
+  </header>
+  <details>
+    <summary>Edit records <span>+</span></summary>
+    <div id="inputs"></div>
+    <button id="add">Add record</button><button id="run">Run analysis</button>
+  </details>
+  <div role="alert" id="error"></div>
+  <main id="output">
+    <div id="stats" aria-live="polite"></div>
+    <section>
+      <h2>Cost by instance</h2>
+      <div id="chart"></div>
+      <small>Up to 12 entries shown</small>
+    </section>
+    <section>
+      <h2>Results</h2>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Instance</th>
+              <th>Region</th>
+              <th>Spend</th>
+              <th>CPU</th>
+              <th>Review</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+    <footer>
+      Saved in this browser only<button id="export">Export report</button>
+    </footer>
+    <div id="history"></div>
+  </main>
+  <p>
+    CPU below 5% across at least 168 hours flags a review. Idle spend is
+    exposure, not guaranteed savings. Estimates exclude storage, discounts and
+    network charges.
+  </p>
+  <script type="module" src="./app.mjs"></script>
+</html>
