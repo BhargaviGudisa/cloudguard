@@ -201,6 +201,22 @@
     <button id="reset">Reset sample</button>
   </header>
   <details>
+    <summary>Import report JSON <span>+</span></summary>
+    <p>
+      Choose a report from the CLI or a previous export. This replaces the
+      current records and saves them in this browser. Use anonymized data.
+    </p>
+    <input type="file" id="upload" accept=".json" />
+  </details>
+  <section>
+    <h2>Idle spend scenario</h2>
+    <label
+      >Share of idle hours removed <output id="percent">50%</output
+      ><input id="cut" type="range" min="0" max="100" value="50" step="5"
+    /></label>
+    <p id="projection" aria-live="polite"></p>
+  </section>
+  <details id="editor">
     <summary>Edit records <span>+</span></summary>
     <div id="inputs"></div>
     <button id="add">Add record</button><button id="run">Run analysis</button>

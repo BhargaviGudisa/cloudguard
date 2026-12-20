@@ -27,12 +27,16 @@ function edit() {
       input.oninput = () => {
         row[j] = input.value.trim();
         $("#output").hidden = true;
+        $("#projection").textContent = "Run analysis to refresh the estimate.";
+        $("#cut").disabled = true;
       };
     });
     button("Remove", group, () => {
       data.splice(i, 1);
       edit();
       $("#output").hidden = true;
+      $("#projection").textContent = "Run analysis to refresh the estimate.";
+      $("#cut").disabled = true;
     });
   });
 }
@@ -40,6 +44,19 @@ function render() {
   $("#error").textContent = "";
   try {
     const { rows, stats, chart, unit } = run(data, log);
+    $("#cut").disabled = false;
+    const project = () => {
+      const share = Number($("#cut").value);
+      $("#percent").textContent = share + "%";
+      const savings = (Number(stats["Idle spend"].slice(1)) * share) / 100;
+      $("#projection").textContent =
+        "Potential savings $" +
+        savings.toFixed(2) +
+        " · Remaining estimate $" +
+        (Number(stats["Monthly estimate"].slice(1)) - savings).toFixed(2);
+    };
+    $("#cut").oninput = project;
+    project();
     localStorage.setItem(key, JSON.stringify({ data, log }));
     $("#output").hidden = false;
     for (const id of ["#stats", "#chart", "tbody", "#history"])
@@ -110,6 +127,8 @@ function render() {
     };
   } catch (e) {
     $("#output").hidden = true;
+    $("#projection").textContent = "Run analysis to refresh the estimate.";
+    $("#cut").disabled = true;
     $("#error").textContent = e.message;
   }
 }
@@ -117,6 +136,8 @@ $("#add").onclick = () => {
   data.push(fields.map(() => ""));
   edit();
   $("#output").hidden = true;
+  $("#projection").textContent = "Run analysis to refresh the estimate.";
+  $("#cut").disabled = true;
   $("#inputs fieldset:last-child input").focus();
 };
 $("#reset").onclick = () => {
@@ -127,7 +148,25 @@ $("#reset").onclick = () => {
 };
 $("#run").onclick = () => {
   render();
-  if (!$("#output").hidden) $("details").open = false;
+  if (!$("#output").hidden) $("#editor").open = false;
 };
 edit();
 render();
+
+$("#upload").onchange = async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    if (file.size > 1000000) throw Error("Choose a file under 1 MB");
+    const incoming = JSON.parse(await file.text()).data;
+    run(incoming);
+    data = incoming;
+    log = [];
+    edit();
+    render();
+    event.target.closest("details").open = false;
+  } catch (e) {
+    $("#error").textContent = "Import failed. " + e.message;
+  }
+  event.target.value = "";
+};

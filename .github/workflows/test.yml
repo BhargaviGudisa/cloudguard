@@ -13,3 +13,6 @@ jobs:
       - run: node --test
       - run: node report.mjs
       - run: node report.mjs --history
+
+      - run: python -m unittest
+      - run: python monitor.py --fixture fixtures/pages.json --rates fixtures/rates.json > usage.json && node report.mjs usage.json

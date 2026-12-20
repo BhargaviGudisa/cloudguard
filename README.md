@@ -6,6 +6,23 @@ Estimate monthly compute spend and identify idle instances from usage samples.
 
 ![CloudGuard sample run](preview.png)
 
+## Google Cloud Monitoring import
+
+Run from this directory in a POSIX shell with Python 3.11+ and Node 24+. Test the complete path with anonymized hourly data first.
+
+```sh
+python monitor.py --fixture fixtures/pages.json --rates fixtures/rates.json > usage.json
+node report.mjs usage.json
+```
+
+For a real read-only query use an authorized gcloud login with timeSeries.list access. Replace the example prices with a JSON map of GCE instance IDs to USD hourly rates. Missing prices fail the import.
+
+```sh
+python monitor.py --project YOUR_PROJECT_ID --rates rates.json > usage.json
+```
+
+Import usage.json in the demo to explore savings. The adapter requests 30 days of hourly CPU means from [Cloud Monitoring](https://cloud.google.com/monitoring/api/ref_v3/rest/v3/projects.timeSeries/list). Each distinct observed hour counts once. Gaps, partial hours and user-supplied rates make the result an estimate. No billing API or resource changes are involved. Keep the resulting identifiers private.
+
 ## Try it
 
 Open **Edit records**, change a sample or add a row, then choose **Run analysis**. Use **Export report** to download the inputs, history and results. Reset restores the fictional sample and clears local history.

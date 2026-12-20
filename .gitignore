@@ -1,1 +1,6 @@
 *.sqlite*
+__pycache__/
+usage.json
+/rates.json
+evaluation.json
+suite.json
